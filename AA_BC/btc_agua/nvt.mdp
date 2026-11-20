@@ -1,0 +1,24 @@
+; NVT 100 ps, 298 K
+integrator      = md
+dt              = 0.002
+nsteps          = 50000
+nstxout-compressed = 0
+nstenergy       = 1000
+nstlog          = 5000
+continuation    = no
+constraint-algorithm = lincs
+constraints     = h-bonds
+cutoff-scheme   = Verlet
+pbc             = xyz
+coulombtype     = PME
+rcoulomb        = 1.0
+rvdw            = 1.0
+DispCorr        = EnerPres
+tcoupl          = v-rescale
+tc-grps         = System
+tau-t           = 0.1
+ref-t           = 298
+pcoupl          = no
+gen-vel         = yes
+gen-temp        = 298
+gen-seed        = 20261120

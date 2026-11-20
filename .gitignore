@@ -9,3 +9,8 @@ S0a/*/conf.gro
 S0a/*/em.gro
 S0a/*/mdout.mdp
 ff/*.itp
+AA_BC/*/em.gro
+AA_BC/*/nvt.gro
+AA_BC/*/npt.gro
+AA_BC/*/md.gro
+AA_BC/*/mdout.mdp

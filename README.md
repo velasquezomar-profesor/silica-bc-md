@@ -74,3 +74,15 @@ Corrección: la primera versión calculaba mal los pasos de producción (100 000
 
 
 Probado con GROMACS 2025.6-dev (solo CPU, sin GPU): `grompp` acepta los dos sistemas; la minimización del sistema de 6 % p/p llegó a Fmax ≈ 298 en 5000 pasos (el límite ahora es 20 000); NVT de 2000 pasos a 2 fs sin errores (T ≈ 259 K a los 4 ps, aún relajando). No se ha corrido ninguna producción ni medido el número de agregación.
+
+## AA_BC: referencia atomística del bencetonio (etapa A)
+
+`AA_BC/btc_agua/`: catión de bencetonio (C27H42NO2+, 72 átomos) con GAFF2 y cargas AM1-BCC (antechamber/sqm, carga neta +1), en una caja de agua TIP3P (4190 moléculas, ≈5.5 nm) con 1 Cl- (iones de Joung-Cheatham para TIP3P). Parámetros y estructura construidos con AmberTools y convertidos con ParmEd; `btc.mol2` y `btc.frcmod` quedan como respaldo. Se probó con GROMACS 2026.3 (grompp, minimización, NVT/NPT/MD cortos; T ≈ 298 K).
+
+Producción: 298 K, 1 bar, dt 2 fs, 50 ns, xtc cada 10 ps **solo del soluto y el Cl-** (`compressed-x-grps = non-Water`). Sirve para las distribuciones de enlaces y ángulos del modelo grueso (PyCGTOOL u otro).
+
+```
+cd AA_BC/btc_agua && nohup ./run.sh > run.out 2>&1 &
+```
+
+SMILES: `CC(C)(C)CC(C)(C)c1ccc(OCCOCC[N+](C)(C)Cc2ccccc2)cc1`
