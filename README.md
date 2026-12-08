@@ -110,3 +110,18 @@ python3 -I ../analiza_cg_btc.py --gro system.gro --xtc md.xtc --begin 10000
 ```
 
 Resultado de partida (200 ns, 298 K): enlaces dentro de 0.005 nm de la referencia; Rg 0.484 frente a 0.467 nm y dimensión máxima 1.25 frente a 1.20 nm; Cl⁻ libre. Ángulos dentro de 4° salvo A1–A2–E1 (152° frente a 165°).
+
+### Una micela de BC (Martini 3, 0.010 M)
+
+`AA_BC/cg_btc/build_micela_cg.py` arma una micela de `--n` BTC preformada (cabezas Q hacia afuera, conformeros de `btc_conformeros.xyz`) más `--nlibres` BTC al azar, un Cl⁻ por BTC y NaCl 0.010 M, en una caja de agua W. Con 75 BTC en 23.2 nm la concentración total es 10.0 mM (micela de 60 + 15 libres). `run.sh` hace minimización, dos equilibraciones (dt 5 y 10 fs) y producción (dt 20 fs); `md.xtc` guarda solo el soluto cada 50 ps. `analiza_micela.py` da, por ventanas, número de micelas, Nagg de la mayor, BTC libres, Rg, κ², razón de ejes y unión de Cl⁻ (β; α = 1 - β).
+
+```
+cd AA_BC/cg_btc
+python3 build_micela_cg.py --ff ../../ff --out micela_60 --n 60 --nlibres 15 --box 23.2 --nacl 0.010 --ns 5000
+python3 build_micela_cg.py --ff ../../ff --out micela_45 --n 45 --nlibres 30 --box 23.2 --nacl 0.010 --ns 5000
+python3 build_micela_cg.py --ff ../../ff --out micela_80 --n 80 --nlibres 10 --box 24.6 --nacl 0.010 --ns 5000
+cd micela_60 && nohup ./run.sh > run.out 2>&1 &
+python3 -I ../analiza_micela.py --gro soluto.gro --xtc md.xtc --ventana 500
+```
+
+Referencias de la literatura (BC en agua o NaCl 0.01 M, 20 °C): Nagg 52-65, micela oblata de 5.4-5.6 nm, α ≈ 0.15. Probado en CPU: minimización y 100 ps de equilibración sin errores; la micela inicial de 60 queda compacta (κ² 0.013, Rg 1.93 nm).
