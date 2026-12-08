@@ -96,3 +96,17 @@ python3 -I ../mapeo_btc.py --tpr md.tpr --xtc md.xtc --begin 5000 --out btc_M3v2
 ```
 
 `mapeo_btc.py` aplica el mapeo de 11 cuentas (T1 T2 A1 A2 A3 E1 E2 Q B1 B2 B3, centro de masa con H) y escribe la trayectoria CG (`btc_M3_cg.gro/.xtc`) y los histogramas de enlaces, ángulos y diedros (`btc_M3_*.csv`). Las distancias entre cuentas de un anillo salen del centro de masa (≈0.21–0.22 nm); los enlaces de anillo del modelo CG se toman de la convención de Martini 3, no de ese valor.
+
+### BTC en Martini 3 (una molécula)
+
+`AA_BC/cg_btc/build_btc_cg.py` arma un BTC de 11 cuentas (mapeo v2) con 1 Cl⁻ en agua W (caja ≈5.4 nm) y `analiza_cg_btc.py` lo compara con las distribuciones atomísticas de `mapeo_btc.py --mapeo v2`. Tipos de partida: cola C1, anillos TC5 con restricciones de 0.29 nm (como BENZ de Martini 3), etoxi SN3ar (como DXE), amonio Q2 (como TMA y la cabeza del CTAB); enlaces y ángulos de la referencia atomística (k de enlace limitada a 17000).
+
+```
+cd AA_BC/cg_btc
+python3 build_btc_cg.py --ff ../../ff --ini ../btc_agua/btc_M3v2_cg.gro --out base --ns 200
+cd base && gmx grompp -f em.mdp -c system.gro -p topol.top -o em.tpr && gmx mdrun -deffnm em
+gmx grompp -f md.mdp -c em.gro -p topol.top -o md.tpr -maxwarn 1 && gmx mdrun -deffnm md
+python3 -I ../analiza_cg_btc.py --gro system.gro --xtc md.xtc --begin 10000
+```
+
+Resultado de partida (200 ns, 298 K): enlaces dentro de 0.005 nm de la referencia; Rg 0.484 frente a 0.467 nm y dimensión máxima 1.25 frente a 1.20 nm; Cl⁻ libre. Ángulos dentro de 4° salvo A1–A2–E1 (152° frente a 165°).
