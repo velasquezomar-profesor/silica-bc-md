@@ -92,6 +92,7 @@ Análisis de la corrida de 50 ns (desde `AA_BC/btc_agua`, entorno con MDAnalysis
 ```
 python3 -I ../check_btc.py --tpr md.tpr --xtc md.xtc --begin 5000     # integridad del BTC, Rg, Cl- libre
 python3 -I ../mapeo_btc.py --tpr md.tpr --xtc md.xtc --begin 5000 --out btc_M3   # mapeo Martini 3 y distribuciones
+python3 -I ../mapeo_btc.py --tpr md.tpr --xtc md.xtc --begin 5000 --out btc_M3v2 --mapeo v2   # C19 en la cuenta Q: anillo del bencilo simetrico
 ```
 
 `mapeo_btc.py` aplica el mapeo de 11 cuentas (T1 T2 A1 A2 A3 E1 E2 Q B1 B2 B3, centro de masa con H) y escribe la trayectoria CG (`btc_M3_cg.gro/.xtc`) y los histogramas de enlaces, ángulos y diedros (`btc_M3_*.csv`). Las distancias entre cuentas de un anillo salen del centro de masa (≈0.21–0.22 nm); los enlaces de anillo del modelo CG se toman de la convención de Martini 3, no de ese valor.

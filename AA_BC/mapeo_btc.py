@@ -6,14 +6,14 @@ y calcula, para cada enlace, angulo y diedro de la molecula CG, su distribucion 
 Con ellas se eligen longitudes de enlace, constantes y angulos de equilibrio del modelo CG y se comparan
 despues con la simulacion CG de una sola molecula.
 
-Cuentas (atomos pesados de md.tpr):
+Cuentas v1 (atomos pesados de md.tpr; con --mapeo v2, C19 pasa de B1 a Q):
   T1 C1 C2 C3 C4 | T2 C5 C6 C7 C8 | A1 C9 C10 | A2 C11 C12 | A3 C26 C27   (anillo del fenoxi, A1 lleva la cola, A2 el etoxi)
   E1 O1 C13 C14 | E2 O2 C15 C16 | Q N1 C17 C18 | B1 C19 C20 C21 | B2 C22 C23 | B3 C24 C25   (bencilo, B1 lleva el CH2)
 
 Salidas (prefijo --out):  <out>_cg.gro, <out>_cg.xtc (trayectoria mapeada), <out>_enlaces.csv, <out>_angulos.csv,
 <out>_diedros.csv (histogramas) y una tabla en pantalla con media, desviacion, moda y k de Boltzmann.
 
-Uso:  python3 -I mapeo_btc.py --tpr md.tpr --xtc md.xtc --begin 5000 --out btc_M3
+Uso:  python3 -I mapeo_btc.py --tpr md.tpr --xtc md.xtc --begin 5000 --out btc_M3 [--mapeo v2]
 """
 import argparse
 import sys
@@ -21,7 +21,7 @@ import sys
 import numpy as np
 import MDAnalysis as mda
 
-BEADS = {
+V1 = {
     "T1": ["C1", "C2", "C3", "C4"],
     "T2": ["C5", "C6", "C7", "C8"],
     "A1": ["C9", "C10"],
@@ -34,7 +34,12 @@ BEADS = {
     "B2": ["C22", "C23"],
     "B3": ["C24", "C25"],
 }
-ORDER = list(BEADS)
+# v2: el CH2 bencilico (C19) pasa a la cuenta Q (N+, 2 metilos, CH2: 4 atomos pesados como la colina)
+# y el anillo del bencilo queda en 3 pares simetricos.
+V2 = dict(V1)
+V2["Q"] = ["N1", "C17", "C18", "C19"]
+V2["B1"] = ["C20", "C21"]
+MAPEOS = {"v1": V1, "v2": V2}
 BONDS = [("T1", "T2"), ("T2", "A1"), ("A1", "A2"), ("A2", "A3"), ("A3", "A1"), ("A2", "E1"), ("E1", "E2"),
          ("E2", "Q"), ("Q", "B1"), ("B1", "B2"), ("B2", "B3"), ("B3", "B1")]
 ANGLES = [("T1", "T2", "A1"), ("T2", "A1", "A2"), ("T2", "A1", "A3"), ("A1", "A2", "E1"), ("A3", "A2", "E1"),
@@ -66,7 +71,10 @@ def main():
     ap.add_argument("--xtc", required=True)
     ap.add_argument("--begin", type=float, default=0.0, help="ps desde donde analizar")
     ap.add_argument("--out", default="btc_M3")
+    ap.add_argument("--mapeo", choices=sorted(MAPEOS), default="v1", help="v1 = mapeo aprobado; v2 = C19 en la cuenta Q")
     a = ap.parse_args()
+    BEADS = MAPEOS[a.mapeo]
+    ORDER = list(BEADS)
 
     full = mda.Universe(a.tpr)
     u = mda.Merge(full.select_atoms("not resname WAT SOL HOH"))
